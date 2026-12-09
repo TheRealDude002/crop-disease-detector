@@ -81,6 +81,9 @@ def crops():
 
 @app.post("/api/predict")
 async def predict(file: UploadFile = File(...), crop: str = Form("")):
+    """The crop is required: on field photos the 38-way model is right only ~37% of the time and its
+    confidence cannot be trusted enough to abstain, while with the crop known it is right ~55% of the
+    time and the abstain rule works (see reports/MODEL_CARD.md)."""
     sess, meta, guide = model()
     raw = await file.read()
     if not raw:
@@ -95,15 +98,14 @@ async def predict(file: UploadFile = File(...), crop: str = Form("")):
     classes = meta["classes"]
     p = sess.run(None, {"image": to_input(im)})[0][0].astype(np.float64)
     known = sorted({crop_of(c) for c in classes})
-    if crop:
-        if crop not in known:
-            raise HTTPException(400, f"Unknown crop '{crop}'.")
-        mask = np.array([crop_of(c) == crop for c in classes])
-        p = np.where(mask, p, 0.0)
-        p = p / p.sum()
-        thr = meta["abstain_threshold_crop_known"]
-    else:
-        thr = meta["abstain_threshold"]
+    if not crop:
+        raise HTTPException(400, "Please choose your crop first. Answers are far less reliable without it.")
+    if crop not in known:
+        raise HTTPException(400, f"Unknown crop '{crop}'.")
+    mask = np.array([crop_of(c) == crop for c in classes])
+    p = np.where(mask, p, 0.0)
+    p = p / p.sum()
+    thr = meta["abstain_threshold_crop_known"]
 
     order = np.argsort(-p)[:3]
     top = [{"label": classes[i], "name": guide[classes[i]]["name"], "crop": pretty_crop(crop_of(classes[i])),
@@ -118,9 +120,9 @@ async def predict(file: UploadFile = File(...), crop: str = Form("")):
         "healthy": bool(g.get("healthy", False)),
         "guidance": {k: g.get(k) for k in ("name", "cause", "signs", "actions")},
         "threshold": round(float(thr), 4),
-        "crop_given": crop or None,
+        "crop_given": crop,
         "message": None if confident else (
             "The model is not confident about this photo. Retake it in daylight with one leaf filling the "
-            "frame, choose your crop above if you have not, or show the plant to an extension officer."),
+            "frame, or show the plant to an extension officer."),
         "disclaimer": guide["_disclaimer"],
     }

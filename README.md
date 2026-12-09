@@ -187,7 +187,7 @@ uvicorn app.main:app --port 7860
 # open http://localhost:7860
 ```
 
-The page lets the user pick a crop (optional, to narrow the classes) and upload or take a photo.
+The page lets the user pick a crop (required: predictions are restricted to it and the crop-known abstain threshold is used) and upload or take a photo.
 It returns the top diagnoses with calibrated confidence and treatment guidance. When the model
 isn't confident enough, it asks for a better photo instead of guessing.
 
@@ -197,7 +197,7 @@ API:
 |--------|------|-|
 | GET  | `/api/health` | liveness + model info |
 | GET  | `/api/crops`  | supported crops |
-| POST | `/api/predict` | multipart `file` (image), optional `crop` |
+| POST | `/api/predict` | multipart `file` (image), required `crop` (400 without it) |
 
 ## Getting the model
 

@@ -67,7 +67,7 @@ def test_index_served(client):
 
 
 def test_predict_contract(client):
-    r = client.post("/api/predict", files={"file": ("x.jpg", jpeg(), "image/jpeg")})
+    r = client.post("/api/predict", files={"file": ("x.jpg", jpeg(), "image/jpeg")}, data={"crop": "Tomato"})
     assert r.status_code == 200
     d = r.json()
     assert d["status"] in ("confident", "uncertain")
@@ -89,8 +89,13 @@ def test_real_leaf_is_recognised(client):
     assert d["diagnosis"]["label"] == "Tomato___Late_blight"
 
 
-@pytest.mark.parametrize("payload,crop,code", [(b"", "", 400), (b"not an image", "", 400), (None, "Banana", 400)])
+@pytest.mark.parametrize("payload,crop,code", [(b"", "Tomato", 400), (b"not an image", "Tomato", 400), (None, "Banana", 400), (None, "", 400)])
 def test_bad_requests(client, payload, crop, code):
     payload = jpeg() if payload is None else payload
     r = client.post("/api/predict", files={"file": ("x.jpg", payload, "image/jpeg")}, data={"crop": crop})
     assert r.status_code == code
+
+
+def test_crop_is_required(client):
+    r = client.post("/api/predict", files={"file": ("x.jpg", jpeg(), "image/jpeg")})
+    assert r.status_code == 400 and "crop" in r.json()["detail"].lower()

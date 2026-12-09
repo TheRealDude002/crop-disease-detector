@@ -62,8 +62,8 @@
 </header>
 <main>
   <form class="card" id="form">
-    <label class="step" for="crop">1. Your crop <small>(recommended: makes answers much more accurate)</small></label>
-    <select id="crop" name="crop"><option value="">I'm not sure / other</option></select>
+    <label class="step" for="crop">1. Your crop <small>(required: the app is only reliable when it knows the crop)</small></label>
+    <select id="crop" name="crop" required><option value="" disabled selected>Choose your crop...</option></select>
 
     <label class="step" style="margin-top:16px">2. Leaf photo</label>
     <div class="drop" id="drop">
@@ -111,7 +111,7 @@ $("#file").addEventListener("change", async e => {
 
 $("#form").addEventListener("submit", async e => {
   e.preventDefault();
-  if (!blob) return;
+  if (!blob || !$("#crop").value) return;
   const btn = $("#go");
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Checking...';
   const fd = new FormData();
