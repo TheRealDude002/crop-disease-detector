@@ -1,0 +1,127 @@
+{
+  "backbone": "vit_small_patch14_dinov2.lvd142m",
+  "views": [
+    "center",
+    "aug0"
+  ],
+  "head": "linear_wd1e-4",
+  "head_config": {
+    "hidden": 0,
+    "drop": 0.0,
+    "wd": 0.0001,
+    "ls": 0.0
+  },
+  "temperature_field": 4.0552,
+  "temperature_lab": 1.3991,
+  "plantvillage_test": {
+    "n": 10653,
+    "n_leaves": 4227,
+    "accuracy": {
+      "value": 0.987,
+      "ci95": [
+        0.984,
+        0.9895
+      ]
+    },
+    "macro_f1": {
+      "value": 0.9834,
+      "ci95": [
+        0.9784,
+        0.9872
+      ]
+    },
+    "accuracy_leaves_in_official_map": 0.9888,
+    "accuracy_leaves_not_in_map": 0.9816,
+    "ece_field_T": 0.3264,
+    "ece_lab_T": 0.0159,
+    "nll_lab_T": 0.0505
+  },
+  "plantdoc_test": {
+    "n": 236,
+    "n_classes_present": 27,
+    "accuracy": {
+      "value": 0.3729,
+      "ci95": [
+        0.3136,
+        0.4322
+      ]
+    },
+    "top3_accuracy": {
+      "value": 0.678,
+      "ci95": [
+        0.6186,
+        0.7373
+      ]
+    },
+    "accuracy_crop_known": {
+      "value": 0.5551,
+      "ci95": [
+        0.4957,
+        0.6186
+      ]
+    },
+    "macro_f1": 0.3623,
+    "ece": 0.0843,
+    "chance_accuracy_crop_known": 0.3601,
+    "selective_all_classes": {
+      "threshold": 0.9164,
+      "coverage": 0.0042,
+      "accuracy_on_accepted": 0.0
+    },
+    "selective_crop_known": {
+      "threshold": 0.8112,
+      "coverage": 0.2924,
+      "accuracy_on_accepted": 0.8261
+    }
+  },
+  "plantdoc_selection_set": {
+    "n": 2342,
+    "accuracy": 0.3792,
+    "accuracy_crop_known": 0.5525,
+    "selective_all_classes": {
+      "threshold": 0.9164,
+      "coverage": 0.0047,
+      "accuracy_on_accepted": 0.8182
+    },
+    "selective_crop_known": {
+      "threshold": 0.8112,
+      "coverage": 0.3126,
+      "accuracy_on_accepted": 0.8005
+    }
+  },
+  "abstain_target_accuracy": 0.8,
+  "cv": [
+    {
+      "config": "linear_wd1e-4",
+      "cv_acc": 0.9432,
+      "cv_macro_f1": 0.8987,
+      "cv_nll": 0.2457,
+      "field_sel_acc": 0.3864,
+      "field_sel_acc_crop_known": 0.5555
+    },
+    {
+      "config": "linear_wd1e-2_ls",
+      "cv_acc": 0.9334,
+      "cv_macro_f1": 0.8864,
+      "cv_nll": 0.4036,
+      "field_sel_acc": 0.3113,
+      "field_sel_acc_crop_known": 0.5431
+    },
+    {
+      "config": "mlp512",
+      "cv_acc": 0.9496,
+      "cv_macro_f1": 0.9068,
+      "cv_nll": 0.3471,
+      "field_sel_acc": 0.3676,
+      "field_sel_acc_crop_known": 0.5487
+    },
+    {
+      "config": "mlp1024_strong",
+      "cv_acc": 0.9498,
+      "cv_macro_f1": 0.9079,
+      "cv_nll": 0.3484,
+      "field_sel_acc": 0.357,
+      "field_sel_acc_crop_known": 0.5453
+    }
+  ]
+}

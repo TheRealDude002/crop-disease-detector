@@ -28,9 +28,23 @@ app = FastAPI(title="Crop Disease Detector", version="1.0")
 app.mount("/static", StaticFiles(directory=APP / "static"), name="static")
 
 
+MODEL_REPO = os.environ.get("CDD_MODEL_REPO", "TheRealDude002/crop-disease-detector-dinov2s")
+MODEL_REV = os.environ.get("CDD_MODEL_REV", "main")  # pin to a commit hash for reproducible runs
+
+
+def ensure_model() -> None:
+    """model.onnx is too big for git: fetch it from the Hugging Face model repo if absent."""
+    if (ART / "model.onnx").exists():
+        return
+    from huggingface_hub import hf_hub_download
+    ART.mkdir(parents=True, exist_ok=True)
+    hf_hub_download(MODEL_REPO, "model.onnx", revision=MODEL_REV, local_dir=ART)
+
+
 @lru_cache(maxsize=1)
 def model():
     import onnxruntime as ort
+    ensure_model()
     meta = json.loads((ART / "meta.json").read_text())
     so = ort.SessionOptions()
     so.intra_op_num_threads = int(os.environ.get("CDD_THREADS", "2"))

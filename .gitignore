@@ -13,3 +13,4 @@ artifacts/tmp/
 logs/
 pip.log
 pip.err
+artifacts/model.onnx

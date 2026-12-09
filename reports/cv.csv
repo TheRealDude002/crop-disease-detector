@@ -1,0 +1,5 @@
+config,cv_acc,cv_macro_f1,cv_nll,field_sel_acc,field_sel_acc_crop_known
+linear_wd1e-4,0.9432,0.8987,0.2457,0.3864,0.5555
+linear_wd1e-2_ls,0.9334,0.8864,0.4036,0.3113,0.5431
+mlp512,0.9496,0.9068,0.3471,0.3676,0.5487
+mlp1024_strong,0.9498,0.9079,0.3484,0.357,0.5453

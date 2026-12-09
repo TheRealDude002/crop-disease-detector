@@ -3,9 +3,9 @@
 Photograph a leaf and get a diagnosis, a confidence you can trust, and treatment guidance. The
 app runs on a CPU and can be deployed for free.
 
-> **Status (2026-12-09):** the backbone pilot is done. Full feature extraction with DINOv2-small
-> is running. Training, calibration, scoring on the locked test sets, ONNX export and deployment
-> come next. The results below fill in as each stage finishes. See [Roadmap](#roadmap).
+> **Status (2026-12-09):** backbone chosen, features extracted, head trained, locked test sets
+> scored, model exported to ONNX and verified against PyTorch. Remaining: upload the model to the
+> Hugging Face Hub, then deploy. See [Roadmap](#roadmap) and the [model card](reports/MODEL_CARD.md).
 
 ---
 
@@ -79,11 +79,29 @@ farmers will actually see. At 178 ms per image it is still fast enough for a sin
 These are small-subset pilot numbers, used only to rank backbones. They are not the final model's
 performance.
 
-### Final model
+### Final model (`reports/metrics.json`, [model card](reports/MODEL_CARD.md))
 
-*Pending:* lab and field accuracy with 95% CIs, macro-F1, ECE before and after temperature
-scaling, accuracy at fixed coverage, and confusion pairs. They will be written to `reports/` and
-summarised here.
+DINOv2-small embeddings + linear head + temperature scaling. Locked test sets, scored once; 95% CIs
+from a leaf-level cluster bootstrap.
+
+| Set | Accuracy | 95% CI |
+|-----|---------:|-------:|
+| PlantVillage test (lab) | **98.7%** | 98.4-99.0 |
+| PlantDoc test (field), 38 classes | **37.3%** | 31.4-43.2 |
+| PlantDoc test, top-3 | 67.8% | 61.9-73.7 |
+| PlantDoc test, crop known | 55.5% | 49.6-61.9 (chance: 36.0%) |
+
+Lab macro-F1 is 0.983. The deployed temperature is fitted on field-like data: field ECE is 0.084, and lab ECE is 0.326 (0.016 with a lab-fitted temperature), so the model is under-confident on clean lab photos.
+
+**Read the field number, not the lab number.** The gap is large and expected. The abstain rule does
+not work across all 38 classes (it accepts 0.4% of field photos, none correct). With the crop
+selected it accepts 29% of photos at 83% accuracy, so the app should push users to pick a crop.
+Per-class results and confusion pairs are in `reports/`. The PlantDoc test set has only 236 images,
+so its intervals are wide.
+
+**Known issue:** `Raspberry___healthy` has only 2 CV groups, so one CV fold has no training images
+for it. `test_grouped_cv_folds_do_not_share_groups` fails because of this (18 of 19 tests pass).
+It slightly lowers that fold's CV score and does not touch the locked test sets.
 
 ## Repository layout
 
@@ -153,7 +171,7 @@ python -m cdd.export                       # -> artifacts/model.onnx, artifacts/
 python -m pytest -q
 ```
 
-On the 2-core development laptop, full extraction takes about 5–6 hours. Training takes minutes.
+On the 2-core development laptop, full extraction takes about 5–6 hours (about 10 minutes on a Colab T4). Training takes minutes.
 If extraction is interrupted, rerun the same command: finished chunks are skipped.
 
 ## Running the app
@@ -175,10 +193,19 @@ API:
 | GET  | `/api/crops`  | supported crops |
 | POST | `/api/predict` | multipart `file` (image), optional `crop` |
 
+## Getting the model
+
+`model.onnx` (87 MB) is not in git. It is hosted at
+[`TheRealDude002/crop-disease-detector-dinov2s`](https://huggingface.co/TheRealDude002/crop-disease-detector-dinov2s)
+on the Hugging Face Hub. The app downloads it on first start if `artifacts/model.onnx` is missing
+(`CDD_MODEL_REPO`, `CDD_MODEL_REV` override the repo and revision). To rebuild it from scratch, run
+`scripts/pipeline.sh`; extraction takes about 10 minutes on a Colab T4 GPU. `artifacts/meta.json`
+and `head.pt` are in git.
+
 ## Deployment
 
-The `Dockerfile` builds a CPU-only image with ONNX Runtime and no PyTorch. It needs
-`artifacts/model.onnx` and `artifacts/meta.json` from `cdd.export`. It is set up for a
+The `Dockerfile` builds a CPU-only image with ONNX Runtime and no PyTorch. It downloads
+`model.onnx` from the Hub at build time and copies `artifacts/meta.json`. It is set up for a
 **Hugging Face Space** (Docker SDK, port 7860) and also works on **Render**.
 
 ```sh
@@ -190,10 +217,11 @@ docker run -p 7860:7860 crop-disease-detector
 
 - [x] Leakage-safe PlantVillage split; PlantDoc field set mapped to PlantVillage classes
 - [x] Backbone pilot → DINOv2-small
-- [ ] Full embedding extraction (in progress)
-- [ ] Head selection, calibration, abstain threshold; locked-test scoring with CIs
-- [ ] ONNX export + verification; tests green
-- [ ] Model card (`reports/`) and final results in this README
+- [x] Full embedding extraction (Colab T4, 10 min)
+- [x] Head selection, calibration, abstain threshold; locked-test scoring with CIs
+- [x] ONNX export + verification (max diff 1.3e-6); tests 18/19, one known CV-fold failure
+- [x] Model card (`reports/MODEL_CARD.md`) and final results in this README
+- [ ] Upload `model.onnx` to the Hugging Face Hub and pin its revision
 - [ ] Deploy (Hugging Face Space / Render)
 
 ## Limitations

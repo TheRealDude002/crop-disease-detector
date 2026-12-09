@@ -10,7 +10,11 @@ RUN pip install --no-cache-dir -r requirements-app.txt
 # only what inference needs: shared preprocessing, the app, the exported model
 COPY src/cdd/__init__.py src/cdd/common.py src/cdd/
 COPY app/ app/
-COPY artifacts/model.onnx artifacts/meta.json artifacts/
+COPY artifacts/meta.json artifacts/
+# model.onnx (87 MB) lives on the Hugging Face Hub, not in git; fetched once at build time
+ARG CDD_MODEL_REPO=TheRealDude002/crop-disease-detector-dinov2s
+ARG CDD_MODEL_REV=main
+RUN python -c "from huggingface_hub import hf_hub_download as d; d('${CDD_MODEL_REPO}','model.onnx',revision='${CDD_MODEL_REV}',local_dir='artifacts')"
 
 RUN useradd -m appuser
 USER appuser
