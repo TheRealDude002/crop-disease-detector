@@ -84,11 +84,15 @@ class _DS(torch.utils.data.Dataset):
 
 
 @torch.inference_mode()
-def embed(model: Embedder, paths, view="center", batch=32, log_every=0, offset=0) -> np.ndarray:
-    dl = torch.utils.data.DataLoader(_DS(paths, view, offset), batch_size=batch, num_workers=0)
+def embed(model: Embedder, paths, view="center", batch=None, log_every=0, offset=0) -> np.ndarray:
+    dev = next(model.parameters()).device
+    gpu = dev.type == "cuda"
+    batch = batch or (128 if gpu else 32)
+    dl = torch.utils.data.DataLoader(_DS(paths, view, offset), batch_size=batch,
+                                     num_workers=2 if gpu else 0, pin_memory=gpu)
     out, t0, n = [], time.time(), 0
     for x in dl:
-        out.append(model(x.contiguous(memory_format=torch.channels_last)).float().numpy())
+        out.append(model(x.to(dev, non_blocking=True).contiguous(memory_format=torch.channels_last)).float().cpu().numpy())
         n += len(x)
         if log_every and n % log_every < batch:
             r = n / (time.time() - t0)
@@ -98,6 +102,8 @@ def embed(model: Embedder, paths, view="center", batch=32, log_every=0, offset=0
 
 def load_model(name: str) -> Embedder:
     m = Embedder(name).eval()
+    if torch.cuda.is_available():  # e.g. Colab; the 2-core laptop stays on CPU
+        m = m.cuda()
     return m.to(memory_format=torch.channels_last)
 
 
