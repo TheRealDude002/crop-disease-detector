@@ -212,7 +212,10 @@ and `head.pt` are in git.
 
 The `Dockerfile` builds a CPU-only image with ONNX Runtime and no PyTorch. It downloads
 `model.onnx` from the Hub at build time and copies `artifacts/meta.json`. It is set up for a
-**Hugging Face Space** (Docker SDK, port 7860) and also works on **Render**.
+**Hugging Face Space** (Docker SDK, port 7860) and **Render**. Docker Spaces need a Hugging Face PRO
+subscription now, so the free route is **Render**: `render.yaml` is a blueprint (Render dashboard,
+New, Blueprint, choose this repo). The free plan has 512 MB RAM and sleeps when idle, so the first
+request after a pause takes about a minute.
 
 ```sh
 docker build -t crop-disease-detector .

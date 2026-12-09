@@ -1,0 +1,10 @@
+# Render blueprint: New + > Blueprint, pick this repo. Free plan sleeps after ~15 min idle.
+services:
+  - type: web
+    name: leaf-doctor
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: CDD_THREADS
+        value: "1"
