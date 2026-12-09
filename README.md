@@ -123,12 +123,14 @@ None of the data is committed. Place it like this:
 ```
 data/raw/plantvillage.zip              PlantVillage colour images, zip entries raw/color/<Class>/<file>
 data/raw/leaf_grouping/leaf-map.json   official leaf → image grouping
-data/raw/splits/color_train.txt        official train list (one zip entry per line)
-data/raw/splits/color_test.txt         official test list
+data/raw/splits/color_train.txt        train list (one zip entry per line)
+data/raw/splits/color_test.txt         test list
 ```
 
 The PlantVillage images and `leaf-map.json` come from the
 [PlantVillage dataset repository](https://github.com/spMohanty/PlantVillage-Dataset).
+The source of the two split lists was not recorded; the leaf-grouping step drops any test image
+whose leaf also appears in train, so leakage does not depend on them.
 PlantDoc is downloaded automatically by `python -m cdd.plantdoc` from
 [pratikkayal/PlantDoc-Dataset](https://github.com/pratikkayal/PlantDoc-Dataset), pinned to a fixed
 commit so results can be reproduced.
