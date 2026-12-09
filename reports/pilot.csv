@@ -1,0 +1,5 @@
+backbone,dim,ms_per_img,params_m,lab_acc,field_acc,n_train,n_lab,n_field
+mobilenetv3_large_100.ra_in1k,960,41.4,4.2,0.6564,0.1537,1003,489,2342
+efficientnet_b0.ra_in1k,1280,63.5,4.0,0.5992,0.202,1003,489,2342
+mobilenetv4_conv_medium.e500_r256_in1k,960,48.2,8.4,0.5337,0.1712,1003,489,2342
+vit_small_patch14_dinov2.lvd142m,384,178.3,21.6,0.7198,0.3442,1003,489,2342

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+cache/
+*.zip
+*.npy
+*.npz
+.ipynb_checkpoints/
+.pytest_cache/
+# model artifacts are small enough to commit only when final; keep ad-hoc ones out
+artifacts/tmp/
+logs/
+pip.log
+pip.err

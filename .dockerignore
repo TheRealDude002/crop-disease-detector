@@ -1,0 +1,9 @@
+.venv
+data
+cache
+logs
+reports
+tests
+.git
+**/__pycache__
+artifacts/head.pt
