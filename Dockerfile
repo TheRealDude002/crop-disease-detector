@@ -13,7 +13,7 @@ COPY app/ app/
 COPY artifacts/meta.json artifacts/
 # model.onnx (87 MB) lives on the Hugging Face Hub, not in git; fetched once at build time
 ARG CDD_MODEL_REPO=TheRealDude002/crop-disease-detector-dinov2s
-ARG CDD_MODEL_REV=main
+ARG CDD_MODEL_REV=30e8b4238ec9207730914ec4b6f7b8dc84981be4
 RUN python -c "from huggingface_hub import hf_hub_download as d; d('${CDD_MODEL_REPO}','model.onnx',revision='${CDD_MODEL_REV}',local_dir='artifacts')"
 
 RUN useradd -m appuser

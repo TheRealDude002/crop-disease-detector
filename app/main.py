@@ -29,7 +29,7 @@ app.mount("/static", StaticFiles(directory=APP / "static"), name="static")
 
 
 MODEL_REPO = os.environ.get("CDD_MODEL_REPO", "TheRealDude002/crop-disease-detector-dinov2s")
-MODEL_REV = os.environ.get("CDD_MODEL_REV", "main")  # pin to a commit hash for reproducible runs
+MODEL_REV = os.environ.get("CDD_MODEL_REV", "30e8b4238ec9207730914ec4b6f7b8dc84981be4")  # pin to a commit hash for reproducible runs
 
 
 def ensure_model() -> None:

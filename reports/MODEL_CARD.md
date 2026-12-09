@@ -38,6 +38,8 @@ and none are correct (it does not work). With the crop selected it accepts 29.2%
   probabilities are reasonably calibrated (field ECE 0.084). On clean lab photos it makes the model
   under-confident: lab ECE is 0.326 with the deployed temperature, against 0.016 with a lab-fitted one.
 - The abstain rule is only useful when the user selects the crop. The app should require or strongly prompt for it.
-- Grouped CV: `Raspberry___healthy` has only 2 `cv_group`s, so in one fold it has no training images. CV figures
-  for that fold are slightly pessimistic. `tests/test_splits.py::test_grouped_cv_folds_do_not_share_groups`
-  fails because of this and is left failing on purpose.
+- Grouped CV: trained on a Colab copy of PlantVillage whose coarse `cv_group`s differ from the original
+  local copy (1,392 vs 1,216; same leaf groups and split sizes). On the Colab copy `Raspberry___healthy`
+  (2 CV groups) has no training images in one CV fold, so that fold's CV figures are slightly pessimistic
+  and `tests/test_splits.py::test_grouped_cv_folds_do_not_share_groups` fails there; it passes on the local
+  copy. Cause not yet traced. The locked test sets and the leakage check are unaffected.

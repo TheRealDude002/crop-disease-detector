@@ -5,7 +5,7 @@ app runs on a CPU and can be deployed for free.
 
 > **Status (2026-12-09):** backbone chosen, features extracted, head trained, locked test sets
 > scored, model exported to ONNX and verified against PyTorch. Remaining: upload the model to the
-> Hugging Face Hub, then deploy. See [Roadmap](#roadmap) and the [model card](reports/MODEL_CARD.md).
+> Hugging Face Hub (done), then deploy. See [Roadmap](#roadmap) and the [model card](reports/MODEL_CARD.md).
 
 ---
 
@@ -99,9 +99,15 @@ selected it accepts 29% of photos at 83% accuracy, so the app should push users 
 Per-class results and confusion pairs are in `reports/`. The PlantDoc test set has only 236 images,
 so its intervals are wide.
 
-**Known issue:** `Raspberry___healthy` has only 2 CV groups, so one CV fold has no training images
-for it. `test_grouped_cv_folds_do_not_share_groups` fails because of this (18 of 19 tests pass).
-It slightly lowers that fold's CV score and does not touch the locked test sets.
+**Known issue (CV grouping differs between data copies):** the model was trained on Colab, using
+PlantVillage `raw/color` from the public GitHub repo and the same split lists and `leaf-map.json`. That
+gave the same leaf groups (21,189) and the same split sizes (43,596 train, 10,653 test) as the original
+local copy, but a different coarse `cv_group` count (1,392 vs 1,216), probably because file names or
+photo numbers differ between the two copies. On the Colab manifest, `Raspberry___healthy` (2 CV groups)
+lost all its training images in one CV fold, and `test_grouped_cv_folds_do_not_share_groups` failed
+(18 of 19 tests). On the local manifest all 19 tests pass. The cause is not yet traced. It only affects
+CV figures for that one fold and does not touch the locked test sets or the leakage check, which passed
+on both.
 
 ## Repository layout
 
@@ -219,9 +225,9 @@ docker run -p 7860:7860 crop-disease-detector
 - [x] Backbone pilot → DINOv2-small
 - [x] Full embedding extraction (Colab T4, 10 min)
 - [x] Head selection, calibration, abstain threshold; locked-test scoring with CIs
-- [x] ONNX export + verification (max diff 1.3e-6); tests 18/19, one known CV-fold failure
+- [x] ONNX export + verification (max diff 1.3e-6); tests 19/19 locally, 18/19 on the Colab data copy (see Known issue)
 - [x] Model card (`reports/MODEL_CARD.md`) and final results in this README
-- [ ] Upload `model.onnx` to the Hugging Face Hub and pin its revision
+- [x] Upload `model.onnx` to the Hugging Face Hub, revision pinned (`30e8b42`)
 - [ ] Deploy (Hugging Face Space / Render)
 
 ## Limitations
